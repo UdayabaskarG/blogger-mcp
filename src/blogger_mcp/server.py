@@ -72,7 +72,10 @@ def create_server(*, auth: AuthProvider | None = None) -> FastMCP:
             "the corresponding tool."
         ),
         version=__version__,
-        mask_error_details=True,
+        # Project exceptions are already sanitized for user-facing MCP output.
+        # Leave unexpected crashes visible during local use/tests instead of
+        # collapsing expected refusals into a generic internal tool failure.
+        mask_error_details=False,
         auth=auth,
     )
     register_blog_tools(mcp)

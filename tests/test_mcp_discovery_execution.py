@@ -135,6 +135,20 @@ def test_mcp_execute_post_lifecycle(mock_blogger_client: MagicMock) -> None:
     mock_blogger_client.delete_post.assert_called_once_with("b1", "p2")
 
 
+def test_mcp_get_post_supports_draft_posts(mock_blogger_client: MagicMock) -> None:
+    mock_blogger_client.get_post.return_value = Post(
+        id="draft-1",
+        title="Draft title",
+        blog_id="b1",
+        status="DRAFT",
+    )
+    mcp = create_server()
+
+    got = _run(mcp.call_tool("blogger_get_post", {"blog_id": "b1", "post_id": "draft-1"}))
+    assert got.is_error is False
+    assert got.structured_content["post"]["status"] == "DRAFT"
+
+
 def test_mcp_execute_pages_comments_labels(mock_blogger_client: MagicMock) -> None:
     mock_blogger_client.list_pages.return_value = [Page(id="pg1", title="About", blog_id="b1")]
     mock_blogger_client.get_page.return_value = Page(id="pg1", title="About", blog_id="b1")
@@ -201,28 +215,28 @@ def test_mcp_execute_pages_comments_labels(mock_blogger_client: MagicMock) -> No
 
 def test_mcp_publish_and_delete_require_confirm(mock_blogger_client: MagicMock) -> None:
     mcp = create_server()
-    with pytest.raises(ToolError):
+    with pytest.raises(ToolError, match="blogger_publish_post refused: set confirm=true"):
         _run(
             mcp.call_tool(
                 "blogger_publish_post",
                 {"blog_id": "b1", "post_id": "p1", "confirm": False},
             )
         )
-    with pytest.raises(ToolError):
+    with pytest.raises(ToolError, match="blogger_delete_post refused: set confirm=true"):
         _run(
             mcp.call_tool(
                 "blogger_delete_post",
                 {"blog_id": "b1", "post_id": "p1", "confirm": False},
             )
         )
-    with pytest.raises(ToolError):
+    with pytest.raises(ToolError, match="blogger_delete_page refused: set confirm=true"):
         _run(
             mcp.call_tool(
                 "blogger_delete_page",
                 {"blog_id": "b1", "page_id": "pg1", "confirm": False},
             )
         )
-    with pytest.raises(ToolError):
+    with pytest.raises(ToolError, match="blogger_delete_comment refused: set confirm=true"):
         _run(
             mcp.call_tool(
                 "blogger_delete_comment",

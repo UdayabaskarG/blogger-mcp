@@ -59,6 +59,49 @@ def test_get_post_success() -> None:
     assert post.id == "p1"
     assert post.blog_id == "b1"
     assert post.labels == ["a"]
+    service.posts.return_value.get.assert_called_once_with(blogId="b1", postId="p1", view="ADMIN")
+
+
+def test_get_post_falls_back_to_draft_listing() -> None:
+    client, service = _client_with_service()
+    service.posts.return_value.get.return_value = _request(
+        error=make_http_error(404, "Post not found", reason="notFound")
+    )
+    service.posts.return_value.list.return_value = _request(
+        {
+            "items": [
+                {
+                    "id": "draft-1",
+                    "title": "Draft",
+                    "status": "DRAFT",
+                    "blog": {"id": "b1"},
+                }
+            ]
+        }
+    )
+
+    post = client.get_post("b1", "draft-1")
+    assert post.id == "draft-1"
+    assert post.status == "DRAFT"
+    service.posts.return_value.list.assert_called_once_with(
+        blogId="b1",
+        status="draft",
+        fetchBodies=True,
+        pageToken=None,
+        maxResults=100,
+        view="ADMIN",
+    )
+
+
+def test_get_post_not_found_message_explains_draft_limitation() -> None:
+    client, service = _client_with_service()
+    service.posts.return_value.get.return_value = _request(
+        error=make_http_error(404, "Post not found", reason="notFound")
+    )
+    service.posts.return_value.list.return_value = _request({"items": []})
+
+    with pytest.raises(NotFoundError, match="Draft or scheduled posts may be unreadable by ID"):
+        client.get_post("b1", "missing-draft")
 
 
 def test_invalid_ids_raise_validation_error() -> None:
@@ -76,6 +119,7 @@ def test_not_found_mapped() -> None:
     service.posts.return_value.get.return_value = _request(
         error=make_http_error(404, "Post not found", reason="notFound")
     )
+    service.posts.return_value.list.return_value = _request({"items": []})
     with pytest.raises(NotFoundError):
         client.get_post("b1", "missing")
 

@@ -196,12 +196,51 @@ class BloggerClient:
         posts = [Post.from_api(item) for item in data.get("items") or []]
         return posts, data.get("nextPageToken")
 
+    def _find_post_via_list(self, blog_id: str, post_id: str) -> Post | None:
+        """Best-effort fallback when ``Posts.get`` cannot retrieve unpublished posts.
+
+        Blogger's API documents ``view=ADMIN`` for ``Posts.get``, but draft or
+        scheduled posts may still return 404 in practice. In that case, page
+        through status-scoped ``Posts.list`` responses and match by ID.
+        """
+        service = self.build_service()
+        for status in ("draft", "scheduled", "live"):
+            page_token: str | None = None
+            for _ in range(20):
+                data = self._execute(
+                    service.posts().list(
+                        blogId=blog_id,
+                        status=status,
+                        fetchBodies=True,
+                        pageToken=page_token,
+                        maxResults=100,
+                        view="ADMIN",
+                    )
+                )
+                for item in data.get("items") or []:
+                    if item.get("id") == post_id:
+                        return Post.from_api(item)
+                page_token = data.get("nextPageToken")
+                if not page_token:
+                    break
+        return None
+
     def get_post(self, blog_id: str, post_id: str) -> Post:
-        """Posts.get."""
+        """Posts.get, with a draft/scheduled fallback via ``Posts.list``."""
         blog_id = _require_id("blog_id", blog_id)
         post_id = _require_id("post_id", post_id)
         service = self.build_service()
-        data = self._execute(service.posts().get(blogId=blog_id, postId=post_id))
+        try:
+            data = self._execute(service.posts().get(blogId=blog_id, postId=post_id, view="ADMIN"))
+        except NotFoundError as exc:
+            fallback = self._find_post_via_list(blog_id, post_id)
+            if fallback is not None:
+                return fallback
+            raise NotFoundError(
+                f"{exc}. Blogger did not return post {post_id!r} via Posts.get or status-scoped "
+                "Posts.list (draft/scheduled/live). Draft or scheduled posts may be unreadable "
+                "by ID for this blog/API combination."
+            ) from exc
         return Post.from_api(data)
 
     def search_posts(self, blog_id: str, query: str) -> list[Post]:
