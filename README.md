@@ -1,6 +1,6 @@
 # blogger-mcp
 
-**WIP — Stage 6.** Full MCP tool surface, STDIO + authenticated HTTP, and mocked acceptance/MCP discovery–execution coverage. Drafts by default; destructive actions require `confirm=true`.
+**WIP — Stage 7.** Full MCP tool surface, transports, tests, and Codex/Claude client examples. Drafts by default; destructive actions require `confirm=true`.
 
 MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manage Google Blogger via natural language.
 
@@ -13,8 +13,8 @@ MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manag
 | 3 | Blog + post MCP tools | Done |
 | 4 | Page, comment, label tools | Done |
 | 5 | STDIO + Streamable HTTP transports | Done |
-| 6 | Tests + MCP validation | **In progress** |
-| 7 | Codex / Claude examples | Planned |
+| 6 | Tests + MCP validation | Done |
+| 7 | Codex / Claude examples | **In progress** |
 | 8 | Docs polish, SECURITY, CONTRIBUTING, CI | Planned |
 
 ## Requirements
@@ -30,7 +30,7 @@ MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manag
 - Comments: `blogger_list_comments`, `blogger_get_comment`, `blogger_approve_comment`, `blogger_delete_comment` (`confirm=true`)
 - Labels / search: `blogger_list_labels` (from Posts.list), `blogger_get_post_url`, `blogger_search_posts`
 
-## Quick start (Stage 6)
+## Quick start (Stage 7)
 
 ```bash
 python3.12 -m venv .venv
