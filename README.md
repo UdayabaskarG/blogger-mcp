@@ -1,6 +1,6 @@
 # blogger-mcp
 
-**WIP — Stage 4.** Blog, post, page, comment, label, and search MCP tools are registered. Drafts by default; destructive actions require `confirm=true`.
+**WIP — Stage 5.** Full MCP tool surface plus STDIO and authenticated Streamable HTTP transports. Drafts by default; destructive actions require `confirm=true`.
 
 MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manage Google Blogger via natural language.
 
@@ -11,8 +11,8 @@ MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manag
 | 1 | Repo + project structure | Done |
 | 2 | Config, OAuth, Blogger API client | Done |
 | 3 | Blog + post MCP tools | Done |
-| 4 | Page, comment, label tools | **In progress** |
-| 5 | STDIO + Streamable HTTP transports | Planned |
+| 4 | Page, comment, label tools | Done |
+| 5 | STDIO + Streamable HTTP transports | **In progress** |
 | 6 | Tests + MCP validation | Planned |
 | 7 | Codex / Claude examples | Planned |
 | 8 | Docs polish, SECURITY, CONTRIBUTING, CI | Planned |
@@ -30,19 +30,22 @@ MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manag
 - Comments: `blogger_list_comments`, `blogger_get_comment`, `blogger_approve_comment`, `blogger_delete_comment` (`confirm=true`)
 - Labels / search: `blogger_list_labels` (from Posts.list), `blogger_get_post_url`, `blogger_search_posts`
 
-## Quick start (Stage 4)
+## Quick start (Stage 5)
 
 ```bash
-# Prefer uv or a 3.11+ interpreter
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 
-python -c "import blogger_mcp; print(blogger_mcp.__version__)"
-pytest
+# Local STDIO (default) — logs on stderr only
+blogger-mcp --transport stdio
+
+# Streamable HTTP — requires bearer token
+export BLOGGER_MCP_HTTP_AUTH_TOKEN="long-random-secret"
+blogger-mcp --transport http --host 127.0.0.1 --port 8000
 ```
 
-Console script entry point: `blogger-mcp` (raises `NotImplementedError` until later stages).
+See [docs/transports.md](docs/transports.md) for CLI flags and auth details.
 
 ## Planned features
 
@@ -55,6 +58,8 @@ Console script entry point: `blogger-mcp` (raises `NotImplementedError` until la
 
 - [Installation](docs/installation.md)
 - [Authentication](docs/authentication.md)
+- [Transports](docs/transports.md)
+- [Tools](docs/tools.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Codex example](examples/codex.md)
 - [Claude example](examples/claude.md)

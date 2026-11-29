@@ -58,12 +58,27 @@ class Settings(BaseSettings):
     host: str = Field(
         default="127.0.0.1",
         validation_alias="BLOGGER_MCP_HOST",
-        description="Bind host for future Streamable HTTP transport.",
+        description="Bind host for Streamable HTTP transport.",
     )
     port: int = Field(
         default=8000,
         validation_alias="BLOGGER_MCP_PORT",
-        description="Bind port for future Streamable HTTP transport.",
+        description="Bind port for Streamable HTTP transport.",
+    )
+    http_path: str = Field(
+        default="/mcp",
+        validation_alias="BLOGGER_MCP_HTTP_PATH",
+        description="URL path for the Streamable HTTP MCP endpoint.",
+    )
+    http_auth_token: str | None = Field(
+        default=None,
+        validation_alias="BLOGGER_MCP_HTTP_AUTH_TOKEN",
+        description="Bearer token required for HTTP mode. Never commit real values.",
+    )
+    http_allow_unauthenticated: bool = Field(
+        default=False,
+        validation_alias="BLOGGER_MCP_HTTP_ALLOW_UNAUTHENTICATED",
+        description="Unsafe dev-only: allow HTTP without a bearer token (default off).",
     )
     account_id: str = Field(
         default="default",

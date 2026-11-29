@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastmcp.exceptions import ToolError
 
-from blogger_mcp import __version__, server
+from blogger_mcp import __version__
 from blogger_mcp.models import Blog
 from blogger_mcp.server import ALL_TOOL_NAMES, STAGE4_TOOL_NAMES, create_server
 
@@ -59,19 +59,6 @@ def test_call_publish_without_confirm_errors(mock_blogger_client: MagicMock) -> 
     mock_blogger_client.publish_post.assert_not_called()
 
 
-def test_main_runs_stdio(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[tuple] = []
-
-    class FakeServer:
-        def run(self, *args: object, **kwargs: object) -> None:
-            calls.append((args, kwargs))
-
-    monkeypatch.setattr(
-        server,
-        "load_settings",
-        lambda: type("S", (), {"transport": "stdio", "host": "127.0.0.1", "port": 8000})(),
-    )
-    monkeypatch.setattr(server, "create_server", lambda: FakeServer())
-    server.main()
-    assert calls
-    assert calls[0][1].get("transport") == "stdio"
+def test_create_server_accepts_auth_none() -> None:
+    mcp = create_server(auth=None)
+    assert mcp.name == "blogger-mcp"

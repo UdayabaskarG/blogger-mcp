@@ -3,16 +3,24 @@
 from __future__ import annotations
 
 import logging
+import sys
 
 from fastmcp import FastMCP
+from fastmcp.server.auth import AuthProvider
 
 from blogger_mcp import __version__
-from blogger_mcp.config import load_settings
+from blogger_mcp.config import configure_logging, load_settings
 from blogger_mcp.tools.blogs import register_blog_tools
 from blogger_mcp.tools.comments import register_comment_tools
 from blogger_mcp.tools.labels import register_label_tools
 from blogger_mcp.tools.pages import register_page_tools
 from blogger_mcp.tools.posts import register_post_tools
+from blogger_mcp.transport import (
+    apply_cli_overrides,
+    build_http_auth,
+    parse_args,
+    run_transport,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -49,8 +57,12 @@ STAGE4_TOOL_NAMES = frozenset(
 ALL_TOOL_NAMES = STAGE3_TOOL_NAMES | STAGE4_TOOL_NAMES
 
 
-def create_server() -> FastMCP:
-    """Create the FastMCP server with Stage 3–4 tools registered."""
+def create_server(*, auth: AuthProvider | None = None) -> FastMCP:
+    """Create the FastMCP server with all registered tools.
+
+    Args:
+        auth: Optional FastMCP auth provider (required for remote HTTP in production).
+    """
     mcp = FastMCP(
         name="blogger-mcp",
         instructions=(
@@ -61,6 +73,7 @@ def create_server() -> FastMCP:
         ),
         version=__version__,
         mask_error_details=True,
+        auth=auth,
     )
     register_blog_tools(mcp)
     register_post_tools(mcp)
@@ -70,21 +83,24 @@ def create_server() -> FastMCP:
     return mcp
 
 
-def main() -> None:
-    """Console-script entry point for ``blogger-mcp`` (STDIO transport)."""
-    settings = load_settings()
-    server = create_server()
+def main(argv: list[str] | None = None) -> None:
+    """Console-script entry point for ``blogger-mcp``."""
+    args = parse_args(argv)
+    settings = apply_cli_overrides(load_settings(), args)
+    configure_logging(settings.log_level)
+
+    auth = None
+    if settings.transport == "http":
+        auth = build_http_auth(settings)
+
+    server = create_server(auth=auth)
     logger.info(
         "Starting blogger-mcp %s (transport=%s)",
         __version__,
         settings.transport,
     )
-    # Stage 5 will flesh out Streamable HTTP; STDIO remains the local default.
-    if settings.transport == "http":
-        server.run(transport="http", host=settings.host, port=settings.port)
-    else:
-        server.run(transport="stdio")
+    run_transport(server, settings, show_banner=args.banner)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
