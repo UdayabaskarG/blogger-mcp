@@ -1,6 +1,6 @@
 # blogger-mcp
 
-**WIP — Stage 5.** Full MCP tool surface plus STDIO and authenticated Streamable HTTP transports. Drafts by default; destructive actions require `confirm=true`.
+**WIP — Stage 6.** Full MCP tool surface, STDIO + authenticated HTTP, and mocked acceptance/MCP discovery–execution coverage. Drafts by default; destructive actions require `confirm=true`.
 
 MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manage Google Blogger via natural language.
 
@@ -12,8 +12,8 @@ MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manag
 | 2 | Config, OAuth, Blogger API client | Done |
 | 3 | Blog + post MCP tools | Done |
 | 4 | Page, comment, label tools | Done |
-| 5 | STDIO + Streamable HTTP transports | **In progress** |
-| 6 | Tests + MCP validation | Planned |
+| 5 | STDIO + Streamable HTTP transports | Done |
+| 6 | Tests + MCP validation | **In progress** |
 | 7 | Codex / Claude examples | Planned |
 | 8 | Docs polish, SECURITY, CONTRIBUTING, CI | Planned |
 
@@ -30,7 +30,7 @@ MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manag
 - Comments: `blogger_list_comments`, `blogger_get_comment`, `blogger_approve_comment`, `blogger_delete_comment` (`confirm=true`)
 - Labels / search: `blogger_list_labels` (from Posts.list), `blogger_get_post_url`, `blogger_search_posts`
 
-## Quick start (Stage 5)
+## Quick start (Stage 6)
 
 ```bash
 python3.12 -m venv .venv
@@ -60,6 +60,8 @@ See [docs/transports.md](docs/transports.md) for CLI flags and auth details.
 - [Authentication](docs/authentication.md)
 - [Transports](docs/transports.md)
 - [Tools](docs/tools.md)
+- [Acceptance tests](docs/acceptance-tests.md)
+- [Integration testing (optional, live)](docs/integration-testing.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Codex example](examples/codex.md)
 - [Claude example](examples/claude.md)
