@@ -1,0 +1,71 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "blogger-mcp"
+version = "0.1.0"
+description = "MCP server for managing Google Blogger via natural language"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [
+  { name = "UdayabaskarG" },
+]
+keywords = ["mcp", "blogger", "google", "fastmcp"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+  "fastmcp==4.2.4",
+  "google-api-python-client==2.202.0",
+  "google-auth-oauthlib==1.5.0",
+  "pydantic==2.14.4",
+  "httpx==0.28.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "ruff==0.17.6",
+]
+
+[project.scripts]
+blogger-mcp = "blogger_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/UdayabaskarG/blogger-mcp"
+Repository = "https://github.com/UdayabaskarG/blogger-mcp"
+Issues = "https://github.com/UdayabaskarG/blogger-mcp/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/blogger_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/docs",
+  "/examples",
+  "/README.md",
+  "/LICENSE",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
