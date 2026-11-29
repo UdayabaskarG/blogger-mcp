@@ -1,6 +1,6 @@
 # blogger-mcp
 
-**WIP — Stage 1 scaffold.** Package layout and stubs only; OAuth, Blogger API, and MCP tools are not implemented yet.
+**WIP — Stage 2.** Config, local OAuth, and Blogger API v3 client are implemented. MCP tools are still stubs (Stage 3+).
 
 MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manage Google Blogger via natural language.
 
@@ -8,8 +8,8 @@ MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manag
 
 | Stage | Focus | State |
 |-------|--------|--------|
-| 1 | Repo + project structure | **In progress** |
-| 2 | Config, OAuth, Blogger API client | Planned |
+| 1 | Repo + project structure | Done |
+| 2 | Config, OAuth, Blogger API client | **In progress** |
 | 3 | Blog + post MCP tools | Planned |
 | 4 | Page, comment, label tools | Planned |
 | 5 | STDIO + Streamable HTTP transports | Planned |
@@ -20,10 +20,9 @@ MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manag
 ## Requirements
 
 - Python **3.11+**
-- Google Cloud OAuth client (later stages)
-- Blogger API enabled on the Google Cloud project (later stages)
+- Google Cloud OAuth Desktop client + Blogger API enabled (see [docs/authentication.md](docs/authentication.md))
 
-## Quick start (Stage 1)
+## Quick start (Stage 2)
 
 ```bash
 # Prefer uv or a 3.11+ interpreter

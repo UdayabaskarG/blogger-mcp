@@ -1,4 +1,6 @@
-"""Tests for post tool stubs and models (Stage 1)."""
+"""Tests for post models and tool stubs (Stage 2 / Stage 3 boundary)."""
+
+from __future__ import annotations
 
 import pytest
 
@@ -11,6 +13,21 @@ def test_post_model_defaults() -> None:
     assert post.id == "123"
     assert post.labels == []
     assert post.title is None
+
+
+def test_post_from_api() -> None:
+    post = Post.from_api(
+        {
+            "id": "p1",
+            "title": "T",
+            "blog": {"id": "b1"},
+            "labels": ["x"],
+            "selfLink": "https://example.com/self",
+        }
+    )
+    assert post.blog_id == "b1"
+    assert post.self_link == "https://example.com/self"
+    assert post.labels == ["x"]
 
 
 def test_list_posts_not_implemented() -> None:
