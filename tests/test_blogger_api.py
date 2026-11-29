@@ -124,6 +124,30 @@ def test_search_posts() -> None:
     assert posts[0].id == "p9"
 
 
+def test_list_labels_aggregates_from_posts() -> None:
+    client, _service = _client_with_service()
+
+    def _fake_list(
+        blog_id: str,
+        *,
+        status: str | None = None,
+        max_results: int | None = None,
+        page_token: str | None = None,
+        labels: str | None = None,
+        fetch_bodies: bool = True,
+    ):
+        from blogger_mcp.models import Post
+
+        if status == "live":
+            return [Post(id="1", labels=["a", "b"])], None
+        if status == "draft":
+            return [Post(id="2", labels=["b", "c"])], None
+        return [], None
+
+    client.list_posts = _fake_list  # type: ignore[method-assign]
+    assert client.list_labels("b1") == ["a", "b", "c"]
+
+
 def test_list_pages_and_comments() -> None:
     client, service = _client_with_service()
     service.pages.return_value.list.return_value = _request(

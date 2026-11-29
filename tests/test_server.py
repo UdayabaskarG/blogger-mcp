@@ -1,4 +1,4 @@
-"""Tests for FastMCP server creation and Stage 3 tool discovery."""
+"""Tests for FastMCP server creation and tool discovery."""
 
 from __future__ import annotations
 
@@ -10,19 +10,20 @@ from fastmcp.exceptions import ToolError
 
 from blogger_mcp import __version__, server
 from blogger_mcp.models import Blog
-from blogger_mcp.server import STAGE3_TOOL_NAMES, create_server
+from blogger_mcp.server import ALL_TOOL_NAMES, STAGE4_TOOL_NAMES, create_server
 
 
 def test_package_version() -> None:
     assert __version__ == "0.1.0"
 
 
-def test_create_server_discovers_stage3_tools() -> None:
+def test_create_server_discovers_all_tools() -> None:
     mcp = create_server()
     tools = asyncio.run(mcp.list_tools())
     names = {tool.name for tool in tools}
-    assert STAGE3_TOOL_NAMES <= names
-    assert len(names) == len(STAGE3_TOOL_NAMES)
+    assert ALL_TOOL_NAMES <= names
+    assert STAGE4_TOOL_NAMES <= names
+    assert len(names) == len(ALL_TOOL_NAMES)
 
 
 def test_call_list_blogs_via_mcp(mock_blogger_client: MagicMock) -> None:
@@ -32,6 +33,18 @@ def test_call_list_blogs_via_mcp(mock_blogger_client: MagicMock) -> None:
     assert result.is_error is False
     assert result.structured_content is not None
     assert result.structured_content["blogs"][0]["id"] == "1"
+
+
+def test_call_delete_page_without_confirm_errors(mock_blogger_client: MagicMock) -> None:
+    mcp = create_server()
+    with pytest.raises(ToolError):
+        asyncio.run(
+            mcp.call_tool(
+                "blogger_delete_page",
+                {"blog_id": "b1", "page_id": "pg1", "confirm": False},
+            )
+        )
+    mock_blogger_client.delete_page.assert_not_called()
 
 
 def test_call_publish_without_confirm_errors(mock_blogger_client: MagicMock) -> None:

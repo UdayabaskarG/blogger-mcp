@@ -9,6 +9,9 @@ from fastmcp import FastMCP
 from blogger_mcp import __version__
 from blogger_mcp.config import load_settings
 from blogger_mcp.tools.blogs import register_blog_tools
+from blogger_mcp.tools.comments import register_comment_tools
+from blogger_mcp.tools.labels import register_label_tools
+from blogger_mcp.tools.pages import register_page_tools
 from blogger_mcp.tools.posts import register_post_tools
 
 logger = logging.getLogger(__name__)
@@ -26,21 +29,44 @@ STAGE3_TOOL_NAMES = frozenset(
     }
 )
 
+STAGE4_TOOL_NAMES = frozenset(
+    {
+        "blogger_list_pages",
+        "blogger_get_page",
+        "blogger_create_page",
+        "blogger_update_page",
+        "blogger_delete_page",
+        "blogger_list_comments",
+        "blogger_get_comment",
+        "blogger_approve_comment",
+        "blogger_delete_comment",
+        "blogger_list_labels",
+        "blogger_get_post_url",
+        "blogger_search_posts",
+    }
+)
+
+ALL_TOOL_NAMES = STAGE3_TOOL_NAMES | STAGE4_TOOL_NAMES
+
 
 def create_server() -> FastMCP:
-    """Create the FastMCP server with Stage 3 blog and post tools registered."""
+    """Create the FastMCP server with Stage 3–4 tools registered."""
     mcp = FastMCP(
         name="blogger-mcp",
         instructions=(
-            "Manage Google Blogger blogs and posts via the Blogger API v3. "
-            "New posts are created as drafts. Publishing or deleting a post "
-            "requires confirm=true on blogger_publish_post / blogger_delete_post."
+            "Manage Google Blogger via the Blogger API v3: blogs, posts, pages, "
+            "comments, labels, and search. New posts/pages are created as drafts. "
+            "Publishing or deleting posts/pages/comments requires confirm=true on "
+            "the corresponding tool."
         ),
         version=__version__,
         mask_error_details=True,
     )
     register_blog_tools(mcp)
     register_post_tools(mcp)
+    register_page_tools(mcp)
+    register_comment_tools(mcp)
+    register_label_tools(mcp)
     return mcp
 
 
@@ -53,7 +79,7 @@ def main() -> None:
         __version__,
         settings.transport,
     )
-    # Stage 5 will add Streamable HTTP; Stage 3 uses STDIO for local MCP clients.
+    # Stage 5 will flesh out Streamable HTTP; STDIO remains the local default.
     if settings.transport == "http":
         server.run(transport="http", host=settings.host, port=settings.port)
     else:

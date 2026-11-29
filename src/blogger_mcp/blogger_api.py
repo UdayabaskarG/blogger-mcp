@@ -212,6 +212,31 @@ class BloggerClient:
         data = self._execute(service.posts().search(blogId=blog_id, q=query))
         return [Post.from_api(item) for item in data.get("items") or []]
 
+    def list_labels(self, blog_id: str, *, max_pages_per_status: int = 20) -> list[str]:
+        """Collect unique post labels for a blog.
+
+        Blogger API v3 has no Labels resource; labels live on posts
+        (Posts.list ``labels`` field). We page through live, draft, and
+        scheduled posts with ``fetchBodies=false``.
+        """
+        blog_id = _require_id("blog_id", blog_id)
+        found: set[str] = set()
+        for status in ("live", "draft", "scheduled"):
+            page_token: str | None = None
+            for _ in range(max_pages_per_status):
+                posts, page_token = self.list_posts(
+                    blog_id,
+                    status=status,
+                    max_results=100,
+                    page_token=page_token,
+                    fetch_bodies=False,
+                )
+                for post in posts:
+                    found.update(label for label in post.labels if label)
+                if not page_token:
+                    break
+        return sorted(found)
+
     def insert_post(
         self,
         blog_id: str,
