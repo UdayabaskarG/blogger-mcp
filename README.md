@@ -1,6 +1,6 @@
 # blogger-mcp
 
-**WIP — Stage 2.** Config, local OAuth, and Blogger API v3 client are implemented. MCP tools are still stubs (Stage 3+).
+**WIP — Stage 3.** Blog and post MCP tools are registered on FastMCP. Posts are created as drafts; publish/delete require `confirm=true`.
 
 MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manage Google Blogger via natural language.
 
@@ -9,8 +9,8 @@ MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manag
 | Stage | Focus | State |
 |-------|--------|--------|
 | 1 | Repo + project structure | Done |
-| 2 | Config, OAuth, Blogger API client | **In progress** |
-| 3 | Blog + post MCP tools | Planned |
+| 2 | Config, OAuth, Blogger API client | Done |
+| 3 | Blog + post MCP tools | **In progress** |
 | 4 | Page, comment, label tools | Planned |
 | 5 | STDIO + Streamable HTTP transports | Planned |
 | 6 | Tests + MCP validation | Planned |
@@ -22,7 +22,13 @@ MCP server so clients (Codex, Claude Desktop, Claude Code, and others) can manag
 - Python **3.11+**
 - Google Cloud OAuth Desktop client + Blogger API enabled (see [docs/authentication.md](docs/authentication.md))
 
-## Quick start (Stage 2)
+## Stage 3 tools
+
+- `blogger_list_blogs`, `blogger_get_blog`
+- `blogger_list_posts`, `blogger_get_post`, `blogger_create_post` (draft), `blogger_update_post`
+- `blogger_publish_post` / `blogger_delete_post` (require `confirm=true`)
+
+## Quick start (Stage 3)
 
 ```bash
 # Prefer uv or a 3.11+ interpreter

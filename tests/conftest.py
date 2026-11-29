@@ -9,6 +9,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from blogger_mcp.config import Settings
+from blogger_mcp.tools.deps import set_blogger_client_override
 
 
 @pytest.fixture
@@ -41,6 +42,15 @@ def mock_credentials() -> MagicMock:
     creds.refresh_token = "refresh-token"
     creds.to_json.return_value = '{"token":"access","refresh_token":"refresh-token"}'
     return creds
+
+
+@pytest.fixture
+def mock_blogger_client() -> MagicMock:
+    """Inject a MagicMock BloggerClient into tool deps; cleared after the test."""
+    client = MagicMock()
+    set_blogger_client_override(client)
+    yield client
+    set_blogger_client_override(None)
 
 
 def make_http_error(status: int, message: str = "error", reason: str | None = None) -> Any:
