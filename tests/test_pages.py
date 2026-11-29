@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from blogger_mcp.exceptions import ConfirmationRequiredError, ValidationError
+from blogger_mcp.exceptions import ValidationError
 from blogger_mcp.models import Page
 from blogger_mcp.tools import pages
 
@@ -45,8 +45,10 @@ def test_update_page_requires_fields(mock_blogger_client: MagicMock) -> None:
 
 
 def test_delete_page_without_confirm(mock_blogger_client: MagicMock) -> None:
-    with pytest.raises(ConfirmationRequiredError, match="confirm=true"):
-        pages.delete_page("b1", "pg1", confirm=False)
+    result = pages.delete_page("b1", "pg1", confirm=False)
+    assert result["deleted"] is False
+    assert result["refused"] is True
+    assert "confirm=true" in result["message"]
     mock_blogger_client.delete_page.assert_not_called()
 
 

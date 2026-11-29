@@ -7,7 +7,7 @@ from typing import Annotated, Any, Literal
 from fastmcp import FastMCP
 from pydantic import Field
 
-from blogger_mcp.exceptions import ConfirmationRequiredError, ValidationError
+from blogger_mcp.exceptions import ValidationError
 from blogger_mcp.tools.deps import get_blogger_client
 from blogger_mcp.tools.serialize import model_to_dict
 
@@ -102,9 +102,14 @@ def delete_page(
 ) -> dict[str, Any]:
     """Delete a page (Pages.delete). Requires ``confirm=true``."""
     if not confirm:
-        raise ConfirmationRequiredError(
-            "blogger_delete_page refused: set confirm=true to delete this page."
-        )
+        return {
+            "deleted": False,
+            "refused": True,
+            "message": "blogger_delete_page refused: set confirm=true to delete this page.",
+            "blog_id": blog_id,
+            "page_id": page_id,
+            "requires_confirm": True,
+        }
     client = get_blogger_client()
     client.delete_page(blog_id, page_id)
     return {"deleted": True, "blog_id": blog_id, "page_id": page_id}

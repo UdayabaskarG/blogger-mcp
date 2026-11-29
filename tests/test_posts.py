@@ -6,12 +6,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from blogger_mcp.exceptions import (
-    ConfirmationRequiredError,
-    NotFoundError,
-    RateLimitError,
-    ValidationError,
-)
+from blogger_mcp.exceptions import NotFoundError, RateLimitError, ValidationError
 from blogger_mcp.models import Post
 from blogger_mcp.tools import posts
 
@@ -82,8 +77,10 @@ def test_update_post_requires_fields(mock_blogger_client: MagicMock) -> None:
 
 
 def test_publish_without_confirm_refused(mock_blogger_client: MagicMock) -> None:
-    with pytest.raises(ConfirmationRequiredError, match="confirm=true"):
-        posts.publish_post("b1", "p1", confirm=False)
+    result = posts.publish_post("b1", "p1", confirm=False)
+    assert result["published"] is False
+    assert result["refused"] is True
+    assert "confirm=true" in result["message"]
     mock_blogger_client.publish_post.assert_not_called()
 
 
@@ -97,8 +94,10 @@ def test_publish_with_confirm(mock_blogger_client: MagicMock) -> None:
 
 
 def test_delete_without_confirm_refused(mock_blogger_client: MagicMock) -> None:
-    with pytest.raises(ConfirmationRequiredError, match="confirm=true"):
-        posts.delete_post("b1", "p1")
+    result = posts.delete_post("b1", "p1")
+    assert result["deleted"] is False
+    assert result["refused"] is True
+    assert "confirm=true" in result["message"]
     mock_blogger_client.delete_post.assert_not_called()
 
 

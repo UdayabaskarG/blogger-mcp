@@ -16,7 +16,6 @@ from typing import Annotated, Any
 from fastmcp import FastMCP
 from pydantic import Field
 
-from blogger_mcp.exceptions import ConfirmationRequiredError
 from blogger_mcp.tools.deps import get_blogger_client
 from blogger_mcp.tools.serialize import model_to_dict
 
@@ -91,9 +90,15 @@ def delete_comment(
 ) -> dict[str, Any]:
     """Delete a comment (Comments.delete). Requires ``confirm=true``."""
     if not confirm:
-        raise ConfirmationRequiredError(
-            "blogger_delete_comment refused: set confirm=true to delete this comment."
-        )
+        return {
+            "deleted": False,
+            "refused": True,
+            "message": "blogger_delete_comment refused: set confirm=true to delete this comment.",
+            "blog_id": blog_id,
+            "post_id": post_id,
+            "comment_id": comment_id,
+            "requires_confirm": True,
+        }
     client = get_blogger_client()
     client.delete_comment(blog_id, post_id, comment_id)
     return {

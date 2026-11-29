@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from blogger_mcp.exceptions import ConfirmationRequiredError, NotFoundError
+from blogger_mcp.exceptions import NotFoundError
 from blogger_mcp.models import Comment
 from blogger_mcp.tools import comments
 
@@ -39,8 +39,10 @@ def test_approve_comment(mock_blogger_client: MagicMock) -> None:
 
 
 def test_delete_comment_without_confirm(mock_blogger_client: MagicMock) -> None:
-    with pytest.raises(ConfirmationRequiredError, match="confirm=true"):
-        comments.delete_comment("b1", "p1", "c1")
+    result = comments.delete_comment("b1", "p1", "c1")
+    assert result["deleted"] is False
+    assert result["refused"] is True
+    assert "confirm=true" in result["message"]
     mock_blogger_client.delete_comment.assert_not_called()
 
 

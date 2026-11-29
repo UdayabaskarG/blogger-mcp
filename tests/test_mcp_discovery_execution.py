@@ -215,39 +215,51 @@ def test_mcp_execute_pages_comments_labels(mock_blogger_client: MagicMock) -> No
 
 def test_mcp_publish_and_delete_require_confirm(mock_blogger_client: MagicMock) -> None:
     mcp = create_server()
-    with pytest.raises(ToolError, match="blogger_publish_post refused: set confirm=true"):
-        _run(
-            mcp.call_tool(
-                "blogger_publish_post",
-                {"blog_id": "b1", "post_id": "p1", "confirm": False},
-            )
+    publish = _run(
+        mcp.call_tool(
+            "blogger_publish_post",
+            {"blog_id": "b1", "post_id": "p1", "confirm": False},
         )
-    with pytest.raises(ToolError, match="blogger_delete_post refused: set confirm=true"):
-        _run(
-            mcp.call_tool(
-                "blogger_delete_post",
-                {"blog_id": "b1", "post_id": "p1", "confirm": False},
-            )
+    )
+    assert publish.is_error is False
+    assert publish.structured_content["published"] is False
+    assert publish.structured_content["refused"] is True
+    assert "confirm=true" in publish.structured_content["message"]
+
+    deleted_post = _run(
+        mcp.call_tool(
+            "blogger_delete_post",
+            {"blog_id": "b1", "post_id": "p1", "confirm": False},
         )
-    with pytest.raises(ToolError, match="blogger_delete_page refused: set confirm=true"):
-        _run(
-            mcp.call_tool(
-                "blogger_delete_page",
-                {"blog_id": "b1", "page_id": "pg1", "confirm": False},
-            )
+    )
+    assert deleted_post.is_error is False
+    assert deleted_post.structured_content["deleted"] is False
+    assert deleted_post.structured_content["refused"] is True
+
+    deleted_page = _run(
+        mcp.call_tool(
+            "blogger_delete_page",
+            {"blog_id": "b1", "page_id": "pg1", "confirm": False},
         )
-    with pytest.raises(ToolError, match="blogger_delete_comment refused: set confirm=true"):
-        _run(
-            mcp.call_tool(
-                "blogger_delete_comment",
-                {
-                    "blog_id": "b1",
-                    "post_id": "p1",
-                    "comment_id": "c1",
-                    "confirm": False,
-                },
-            )
+    )
+    assert deleted_page.is_error is False
+    assert deleted_page.structured_content["deleted"] is False
+    assert deleted_page.structured_content["refused"] is True
+
+    deleted_comment = _run(
+        mcp.call_tool(
+            "blogger_delete_comment",
+            {
+                "blog_id": "b1",
+                "post_id": "p1",
+                "comment_id": "c1",
+                "confirm": False,
+            },
         )
+    )
+    assert deleted_comment.is_error is False
+    assert deleted_comment.structured_content["deleted"] is False
+    assert deleted_comment.structured_content["refused"] is True
     mock_blogger_client.publish_post.assert_not_called()
     mock_blogger_client.delete_post.assert_not_called()
     mock_blogger_client.delete_page.assert_not_called()

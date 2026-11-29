@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal
 from fastmcp import FastMCP
 from pydantic import Field
 
-from blogger_mcp.exceptions import ConfirmationRequiredError, ValidationError
+from blogger_mcp.exceptions import ValidationError
 from blogger_mcp.tools.deps import get_blogger_client
 from blogger_mcp.tools.serialize import model_to_dict
 
@@ -150,9 +150,14 @@ def publish_post(
 ) -> dict[str, Any]:
     """Publish a draft post (Posts.publish). Requires ``confirm=true``."""
     if not confirm:
-        raise ConfirmationRequiredError(
-            "blogger_publish_post refused: set confirm=true to publish this post."
-        )
+        return {
+            "published": False,
+            "refused": True,
+            "message": "blogger_publish_post refused: set confirm=true to publish this post.",
+            "blog_id": blog_id,
+            "post_id": post_id,
+            "requires_confirm": True,
+        }
     client = get_blogger_client()
     post = client.publish_post(blog_id, post_id, publish_date=publish_date)
     return {"post": model_to_dict(post), "published": True}
@@ -171,9 +176,14 @@ def delete_post(
 ) -> dict[str, Any]:
     """Delete a post (Posts.delete). Requires ``confirm=true``."""
     if not confirm:
-        raise ConfirmationRequiredError(
-            "blogger_delete_post refused: set confirm=true to delete this post."
-        )
+        return {
+            "deleted": False,
+            "refused": True,
+            "message": "blogger_delete_post refused: set confirm=true to delete this post.",
+            "blog_id": blog_id,
+            "post_id": post_id,
+            "requires_confirm": True,
+        }
     client = get_blogger_client()
     client.delete_post(blog_id, post_id)
     return {"deleted": True, "blog_id": blog_id, "post_id": post_id}
