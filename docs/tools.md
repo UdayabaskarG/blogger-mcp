@@ -19,12 +19,12 @@ There is **no Labels resource** in Blogger API v3. `blogger_list_labels` aggrega
 
 ## Comment methods not exposed as MCP tools
 
-Still present on the API / client for later use, but not registered in Stage 4:
+Available on the API / `BloggerClient` but not registered as MCP tools:
 
 | API method | Why omitted from MCP surface |
 |------------|------------------------------|
-| `Comments.listByBlog` | Cross-post listing; Stage 4 focuses on per-post `Comments.list` |
-| `Comments.markAsSpam` | Available via client; not in Stage 4 tool list |
-| `Comments.removeContent` | Available via client; not in Stage 4 tool list |
+| `Comments.listByBlog` | Cross-post listing; tools focus on per-post `Comments.list` |
+| `Comments.markAsSpam` | Available via client; not in the MCP tool list |
+| `Comments.removeContent` | Available via client; not in the MCP tool list |
 
 `Comments.approve` **is** exposed as `blogger_approve_comment` (marks a comment as not spam).

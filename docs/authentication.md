@@ -1,62 +1,91 @@
 # Authentication
 
-blogger-mcp uses **Google OAuth 2.0** with a local installed-app (loopback) flow for the first release. Tokens are stored in a local file you configure; they are never committed to the repository.
+blogger-mcp uses two separate auth layers:
 
-Minimum scope (default): `https://www.googleapis.com/auth/blogger`  
-Read-only alternative: `https://www.googleapis.com/auth/blogger.readonly`
+1. **Google OAuth 2.0** — authorizes Blogger API calls (local installed-app flow).
+2. **HTTP bearer token** — protects the Streamable HTTP MCP endpoint only ([transports.md](transports.md)).
 
-## 1. Create a Google Cloud project
+## Google OAuth (Blogger API)
+
+### Scopes
+
+| Scope | Use |
+|-------|-----|
+| `https://www.googleapis.com/auth/blogger` | Default — read/write (minimum for management tools) |
+| `https://www.googleapis.com/auth/blogger.readonly` | Read-only alternative |
+
+Override with `BLOGGER_MCP_OAUTH_SCOPES` (comma-separated).
+
+### 1. Create a Google Cloud project
 
 1. Open [Google Cloud Console](https://console.cloud.google.com/).
-2. Create a new project (or select an existing one).
+2. Create or select a project.
 
-## 2. Enable Blogger API v3
+### 2. Enable Blogger API v3
 
-1. Go to **APIs & Services → Library**.
-2. Search for **Blogger API**.
-3. Open **Blogger API** and click **Enable**.
+1. **APIs & Services → Library**
+2. Search for **Blogger API** → **Enable**
 
-Official reference: [Blogger API v3](https://developers.google.com/blogger/docs/3.0/reference).
+Reference: [Blogger API v3](https://developers.google.com/blogger/docs/3.0/reference).
 
-## 3. Configure the OAuth consent screen
+### 3. OAuth consent screen
 
-1. Go to **APIs & Services → OAuth consent screen**.
-2. Choose **External** (or Internal for Workspace-only apps).
-3. Fill in the app name, user support email, and developer contact.
-4. Add the Blogger scope you need (`blogger` or `blogger.readonly`).
-5. For External apps in testing, add your Google account under **Test users**.
+1. **APIs & Services → OAuth consent screen**
+2. User type: **External** (or **Internal** for Workspace-only)
+3. App name, support email, developer contact
+4. Add the Blogger scope you need
+5. For External apps in **Testing**, add your Google account under **Test users**
 
-## 4. Create an OAuth client (Desktop)
+### 4. Create a Desktop OAuth client
 
-1. Go to **APIs & Services → Credentials → Create credentials → OAuth client ID**.
-2. Application type: **Desktop app**.
-3. Download the client JSON.
-4. Save it somewhere safe (for example `~/secrets/blogger-credentials.json`).
-5. Point `GOOGLE_CLIENT_SECRETS_FILE` at that path (see [`.env.example`](../.env.example)).
+1. **Credentials → Create credentials → OAuth client ID**
+2. Application type: **Desktop app**
+3. Download the JSON; store it securely (for example `~/secrets/blogger-credentials.json`)
+4. Set `GOOGLE_CLIENT_SECRETS_FILE` to that path
 
-### Redirect URI
+#### Redirect URI
 
-The local flow uses Google's installed-app **loopback** redirect (`http://localhost:<port>/`). Google's Desktop client type handles this; you normally do **not** need to register a custom redirect URI for the Stage 2 local provider.
+The local provider uses Google’s installed-app **loopback** redirect (`http://localhost:<ephemeral-port>/`). With a Desktop client you normally do **not** register a custom redirect URI.
 
-## 5. Authenticate locally
+### 5. Run the local consent flow
 
 ```bash
-# From a Python shell or future CLI helper (Stage 2 API):
-from blogger_mcp.auth import authorize
-from blogger_mcp.config import load_settings
+export GOOGLE_CLIENT_SECRETS_FILE=/abs/path/credentials.json
+export GOOGLE_TOKEN_FILE=/abs/path/token.json
 
-authorize(load_settings())
+python -c "from blogger_mcp.auth import authorize; from blogger_mcp.config import load_settings; authorize(load_settings())"
 ```
 
-This opens a browser, completes consent, and writes a refreshable token to `GOOGLE_TOKEN_FILE` (default `token.json`, mode `0600` when the filesystem allows). Subsequent calls use `get_credentials()`, which refreshes the access token when expired.
+This opens a browser, completes consent, and writes a refreshable token to `GOOGLE_TOKEN_FILE` (permissions set to `0600` when the filesystem allows). Later calls use `get_credentials()`, which refreshes the access token when expired.
 
-## Security notes
+`LocalOAuthProvider` implements the `AuthProvider` interface so a future remote multi-user OAuth path can plug in without rewriting tools.
 
-- Never commit `.env`, `credentials.json`, or `token.json`.
-- Do not log access tokens, refresh tokens, or client secrets.
-- Rotate credentials in Cloud Console if a secret leaks.
-- Multi-user remote OAuth is **not** implemented yet; `AuthProvider` is the extension point for that later.
+### Environment variables
 
-## Environment variables
+| Variable | Description |
+|----------|-------------|
+| `GOOGLE_CLIENT_SECRETS_FILE` | Path to Desktop client secrets JSON |
+| `GOOGLE_TOKEN_FILE` | Path for the cached user token |
+| `BLOGGER_MCP_OAUTH_SCOPES` | Optional comma-separated scopes |
+| `BLOGGER_MCP_ACCOUNT_ID` | Optional; namespaces token filename for multi-account local use |
 
-See [`.env.example`](../.env.example) for names and placeholders.
+See [`.env.example`](../.env.example).
+
+## HTTP bearer token (MCP endpoint only)
+
+When `--transport http`, set `BLOGGER_MCP_HTTP_AUTH_TOKEN` (or `--http-auth-token`). Clients send:
+
+```http
+Authorization: Bearer <token>
+```
+
+HTTP mode **refuses to start** without a token unless `--allow-unauthenticated-http` / `BLOGGER_MCP_HTTP_ALLOW_UNAUTHENTICATED=true` (unsafe, off by default).
+
+This does **not** replace Google OAuth; the server still needs valid Blogger credentials to call Google.
+
+## Security practices
+
+- Never commit `.env`, `credentials.json`, `token.json`, or HTTP auth secrets
+- Do not log access tokens, refresh tokens, or client secrets
+- Rotate Google credentials and HTTP bearer secrets if leaked
+- Prefer binding HTTP to `127.0.0.1` unless you intentionally expose it behind TLS/reverse proxy
